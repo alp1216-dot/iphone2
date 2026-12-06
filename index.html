@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kişisel Web Telefonu</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #000000; color: #f8fafc; padding: 20px; }
+    .kapsayici { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+    @media (max-width: 820px) { .kapsayici { grid-template-columns: 1fr; } }
+    .panel { background: #121214; border: 1px solid #27272a; border-radius: 22px; padding: 18px; }
+    .kart-no { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
+    .numara { font-size: 18px; font-weight: 700; color: #0a84ff; margin: 4px 0; }
+    .not { font-size: 12px; color: #98989d; }
+    input, textarea { width: 100%; background: #1c1c1e; border: 1px solid #3a3a3c; color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; }
+    button { border: none; border-radius: 12px; padding: 10px 14px; background: #0a84ff; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .yesil { background: #30d158; color: #000; }
+    .kirmizi { background: #ff453a; }
+    .gri { background: #2c2c2e; color: #fff; }
+    .satir { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+
+    /* iPhone Tuş Takımı */
+    .tus-ekran { text-align: center; padding: 8px 4px 12px; }
+    .girilen-no { font-size: 26px; font-weight: 500; letter-spacing: 1px; min-height: 34px; color: #fff; word-break: break-all; }
+    .eslesen-kisi { font-size: 13px; color: #30d158; min-height: 18px; margin-top: 2px; }
+    .tus-izgara { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; margin: 10px auto 14px; }
+    .tus { width: 72px; height: 72px; border-radius: 50%; background: #2c2c2e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
+    .tus:hover { background: #3a3a3c; }
+    .tus-rakam { font-size: 26px; font-weight: 400; line-height: 1.05; }
+    .tus-harf { font-size: 9px; letter-spacing: 1.5px; color: #a1a1aa; margin-top: 2px; }
+    .arama-satiri { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 8px; }
+    .ara-yuvarlak { width: 64px; height: 64px; border-radius: 50%; background: #30d158; color: #000; font-size: 22px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .kapat-yuvarlak { width: 52px; height: 52px; border-radius: 50%; background: #ff453a; color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .sil-tus { background: transparent; color: #98989d; font-size: 18px; padding: 6px 10px; }
+
+    /* Rehber */
+    .rehber-liste { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 10px; }
+    .kisi-kart { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kisi-ad { font-weight: 600; font-size: 14px; color: #fff; }
+    .kisi-no { font-size: 12px; color: #98989d; }
+    .kisi-aksiyon { display: flex; gap: 6px; }
+    .kucuk-btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Mesajlar */
+    .mesaj-kutu { max-height: 220px; overflow-y: auto; background: #09090b; border: 1px solid #27272a; border-radius: 14px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .balon { padding: 8px 12px; border-radius: 14px; max-width: 80%; font-size: 13px; }
+    .giden { background: #0a84ff; align-self: flex-end; }
+    .gelen { background: #2c2c2e; align-self: flex-start; }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <!-- Sol Panel: Benim Numaram ve iPhone Tuş Takımı -->
+    <div class="panel">
+      <div class="kart-no">
+        <div class="not">BENİM NUMARAM</div>
+        <div class="numara" id="benim-no">...</div>
+        <div class="not" id="hat-durum">Bağlanıyor...</div>
+      </div>
+      <button class="gri" style="width:100%; margin-bottom:12px;" onclick="yeniNumara()">Yeni Numara Al</button>
+
+      <div class="tus-ekran">
+        <div class="girilen-no" id="girilen-no"></div>
+        <div class="eslesen-kisi" id="eslesen-kisi"></div>
+      </div>
+
+      <div class="tus-izgara">
+        <button class="tus" onclick="tusBas('1')"><span class="tus-rakam">1</span><span class="tus-harf">&nbsp;</span></button>
+        <button class="tus" onclick="tusBas('2')"><span class="tus-rakam">2</span><span class="tus-harf">ABC</span></button>
+        <button class="tus" onclick="tusBas('3')"><span class="tus-rakam">3</span><span class="tus-harf">DEF</span></button>
+        <button class="tus" onclick="tusBas('4')"><span class="tus-rakam">4</span><span class="tus-harf">GHI</span></button>
+        <button class="tus" onclick="tusBas('5')"><span class="tus-rakam">5</span><span class="tus-harf">JKL</span></button>
+        <button class="tus" onclick="tusBas('6')"><span class="tus-rakam">6</span><span class="tus-harf">MNO</span></button>
+        <button class="tus" onclick="tusBas('7')"><span class="tus-rakam">7</span><span class="tus-harf">PQRS</span></button>
+        <button class="tus" onclick="tusBas('8')"><span class="tus-rakam">8</span><span class="tus-harf">TUV</span></button>
+        <button class="tus" onclick="tusBas('9')"><span class="tus-rakam">9</span><span class="tus-harf">WXYZ</span></button>
+        <button class="tus" onclick="tusBas('+')"><span class="tus-rakam">+</span><span class="tus-harf">&nbsp;</span></button>
+        <button class="tus" onclick="tusBas('0')"><span class="tus-rakam">0</span><span class="tus-harf">+</span></button>
+        <button class="tus" onclick="tusBas(' ')"><span class="tus-rakam">␣</span><span class="tus-harf">BOŞLUK</span></button>
+      </div>
+
+      <div class="arama-satiri">
+        <button class="kapat-yuvarlak" onclick="kapat()" title="Kapat">✕</button>
+        <button class="ara-yuvarlak" onclick="ara()" title="Ara">📞</button>
+        <button class="sil-tus" onclick="geriSil()" title="Sil">⌫</button>
+      </div>
+
+      <div id="gelen-cagri" class="satir" style="justify-content:center; margin-top:12px;"></div>
+      <div class="not" id="arama-log" style="text-align:center;"></div>
+    </div>
+
+    <!-- Sağ Panel: Rehber Kayıt ve Mesajlar -->
+    <div class="panel">
+      <div class="satir">
+        <button id="sek-rehber" class="yesil" onclick="sekmeDegistir('rehber')">Rehber & Kayıt</button>
+        <button id="sek-mesaj" class="gri" onclick="sekmeDegistir('mesaj')">Mesajlar</button>
+      </div>
+
+      <div id="alan-rehber">
+        <h3 style="margin:6px 0 10px;">Kişi Kaydet</h3>
+        <input id="kayit-isim" type="text" placeholder="İsim ver (ör: Babam, Annem)" />
+        <input id="kayit-no" type="text" placeholder="Numara (tuş takımından yaz veya yapıştır)" />
+        <button onclick="kisiKaydet()">Rehbere Kaydet</button>
+
+        <h3 style="margin:18px 0 6px;">Kayıtlı Kişiler</h3>
+        <div class="rehber-liste" id="rehber-liste"></div>
+      </div>
+
+      <div id="alan-mesaj" style="display:none;">
+        <h3 style="margin:6px 0 10px;">Anlık Mesaj</h3>
+        <input id="mesaj-hedef" type="text" placeholder="Alıcı numarası veya kayıtlı isim" />
+        <div class="mesaj-kutu" id="mesaj-kutusu"></div>
+        <textarea id="mesaj-yaz" rows="2" placeholder="Mesajını yaz..."></textarea>
+        <button onclick="mesajYolla()">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="uzak-ses" autoplay playsinline></audio>
+
+  <script>
+    const FIREBASE_URL = "https://web-telefon-e61ae-default-rtdb.firebaseio.com";
+
+    function rastgeleNo() {
+      const r = (n) => Math.floor(Math.random() * n);
+      return `+90 532 ${100 + r(900)} ${10 + r(90)} ${10 + r(90)}`;
+    }
+
+    function anahtar(no) {
+      return (no || "").replace(/\D/g, "");
+    }
+
+    let benimNo = localStorage.getItem("webTelNo") || rastgeleNo();
+    localStorage.setItem("webTelNo", benimNo);
+    document.getElementById("benim-no").textContent = benimNo;
+
+    let rehber = JSON.parse(localStorage.getItem("webTelRehber") || "[]");
+    let girilenNo = "";
+    let pc = null;
+    let akis = null;
+    let karsiNumaraKey = null;
+    let eklenenAdaylar = new Set();
+
+    function isimBul(no) {
+      const k = anahtar(no);
+      const bulunan = rehber.find((item) => anahtar(item.no) === k);
+      return bulunan ? bulunan.isim : null;
+    }
+
+    function gosterimAdi(no) {
+      const isim = isimBul(no);
+      return isim ? `${isim} (${no})` : no;
+    }
+
+    function numaraCoz(girdi) {
+      const temiz = (girdi || "").trim();
+      const ismeGore = rehber.find((item) => item.isim.toLowerCase() === temiz.toLowerCase());
+      return ismeGore ? ismeGore.no : temiz;
+    }
+
+    function ekranGuncelle() {
+      document.getElementById("girilen-no").textContent = girilenNo;
+      document.getElementById("kayit-no").value = girilenNo;
+      const isim = isimBul(girilenNo);
+      document.getElementById("eslesen-kisi").textContent = isim ? `Kayıtlı: ${isim}` : "";
+    }
+
+    function tusBas(karakter) {
+      girilenNo += karakter;
+      ekranGuncelle();
+    }
+
+    function geriSil() {
+      girilenNo = girilenNo.slice(0, -1);
+      ekranGuncelle();
+    }
+
+    function kisiKaydet() {
+      const isim = document.getElementById("kayit-isim").value.trim();
+      const no = document.getElementById("kayit-no").value.trim();
+      if (!isim || !no) return;
+
+      const mevcutIndex = rehber.findIndex((k) => anahtar(k.no) === anahtar(no) || k.isim.toLowerCase() === isim.toLowerCase());
+      if (mevcutIndex >= 0) {
+        rehber[mevcutIndex] = { isim, no };
+      } else {
+        rehber.push({ isim, no });
+      }
+
+      localStorage.setItem("webTelRehber", JSON.stringify(rehber));
+      document.getElementById("kayit-isim").value = "";
+      ekranGuncelle();
+      rehberiCiz();
+    }
+
+    function kisiSil(index) {
+      rehber.splice(index, 1);
+      localStorage.setItem("webTelRehber", JSON.stringify(rehber));
+      ekranGuncelle();
+      rehberiCiz();
+    }
+
+    function kisiSecAra(no) {
+      girilenNo = no;
+      ekranGuncelle();
+      ara();
+    }
+
+    function kisiSecMesaj(no) {
+      document.getElementById("mesaj-hedef").value = no;
+      sekmeDegistir("mesaj");
+    }
+
+    function rehberiCiz() {
+      const kutu = document.getElementById("rehber-liste");
+      if (!rehber.length) {
+        kutu.innerHTML = `<div class="not">Henüz kayıtlı kişi yok. Numara yazıp isim verebilirsin.</div>`;
+        return;
+      }
+      kutu.innerHTML = rehber
+        .map((k, i) => `
+          <div class="kisi-kart">
+            <div>
+              <div class="kisi-ad">${k.isim}</div>
+              <div class="kisi-no">${k.no}</div>
+            </div>
+            <div class="kisi-aksiyon">
+              <button class="yesil kucuk-btn" onclick="kisiSecAra('${k.no}')">Ara</button>
+              <button class="gri kucuk-btn" onclick="kisiSecMesaj('${k.no}')">Mesaj</button>
+              <button class="kirmizi kucuk-btn" onclick="kisiSil(${i})">Sil</button>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function yeniNumara() {
+      benimNo = rastgeleNo();
+      localStorage.setItem("webTelNo", benimNo);
+      document.getElementById("benim-no").textContent = benimNo;
+      dinlemeyiBaslat();
+    }
+
+    function sekmeDegistir(ad) {
+      document.getElementById("alan-rehber").style.display = ad === "rehber" ? "block" : "none";
+      document.getElementById("alan-mesaj").style.display = ad === "mesaj" ? "block" : "none";
+      document.getElementById("sek-rehber").className = ad === "rehber" ? "yesil" : "gri";
+      document.getElementById("sek-mesaj").className = ad === "mesaj" ? "yesil" : "gri";
+    }
+
+    async function sesHazirla(hedefKey) {
+      karsiNumaraKey = hedefKey;
+      eklenenAdaylar = new Set();
+
+      pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      });
+
+      pc.onicecandidate = async (e) => {
+        if (e.candidate && karsiNumaraKey) {
+          await fetch(`${FIREBASE_URL}/hatlar/${karsiNumaraKey}/adaylar/${anahtar(benimNo)}.json`, {
+            method: "POST",
+            body: JSON.stringify(e.candidate.toJSON())
+          });
+        }
+      };
+
+      pc.ontrack = async (e) => {
+        const audio = document.getElementById("uzak-ses");
+        audio.srcObject = e.streams[0];
+        try { await audio.play(); } catch (_) {}
+        document.getElementById("hat-durum").textContent = "Görüşme aktif";
+      };
+
+      try {
+        akis = await navigator.mediaDevices.getUserMedia({ audio: true });
+        akis.getTracks().forEach((t) => pc.addTrack(t, akis));
+      } catch (err) {
+        document.getElementById("arama-log").textContent = "Mikrofon izni verilmedi veya cihaz bulunamadı.";
+        throw err;
+      }
+    }
+
+    async function ara() {
+      const hedef = numaraCoz(girilenNo);
+      if (!hedef) return;
+      const hKey = anahtar(hedef);
+      await sesHazirla(hKey);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      await fetch(`${FIREBASE_URL}/hatlar/${hKey}/cagri.json`, {
+        method: "PUT",
+        body: JSON.stringify({ arayan: benimNo, offer })
+      });
+      document.getElementById("arama-log").textContent = `${gosterimAdi(hedef)} aranıyor...`;
+    }
+
+    async function cagriyiYanitla(cagriVerisi) {
+      document.getElementById("gelen-cagri").innerHTML = "";
+      const aKey = anahtar(cagriVerisi.arayan);
+      await sesHazirla(aKey);
+      await pc.setRemoteDescription(new RTCSessionDescription(cagriVerisi.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      await fetch(`${FIREBASE_URL}/hatlar/${aKey}/yanit.json`, {
+        method: "PUT",
+        body: JSON.stringify({ answer })
+      });
+      const bKey = anahtar(benimNo);
+      await fetch(`${FIREBASE_URL}/hatlar/${bKey}/cagri.json`, { method: "DELETE" });
+    }
+
+    function kapat() {
+      if (akis) akis.getTracks().forEach((t) => t.stop());
+      if (pc) pc.close();
+      pc = null;
+      akis = null;
+      karsiNumaraKey = null;
+      document.getElementById("hat-durum").textContent = "Hat hazır";
+      document.getElementById("arama-log").textContent = "Çağrı kapatıldı.";
+    }
+
+    async function mesajYolla() {
+      const hedef = numaraCoz(document.getElementById("mesaj-hedef").value);
+      const metin = document.getElementById("mesaj-yaz").value.trim();
+      if (!hedef || !metin) return;
+
+      const paket = { kimden: benimNo, kime: hedef, metin, zaman: Date.now() };
+      await fetch(`${FIREBASE_URL}/hatlar/${anahtar(hedef)}/mesajlar.json`, {
+        method: "POST",
+        body: JSON.stringify(paket)
+      });
+      await fetch(`${FIREBASE_URL}/hatlar/${anahtar(benimNo)}/mesajlar.json`, {
+        method: "POST",
+        body: JSON.stringify(paket)
+      });
+
+      document.getElementById("mesaj-yaz").value = "";
+    }
+
+    function mesajlariCiz(obj) {
+      const kutu = document.getElementById("mesaj-kutusu");
+      if (!obj) {
+        kutu.innerHTML = `<div class="not">Henüz mesaj yok.</div>`;
+        return;
+      }
+      const liste = Object.values(obj).sort((a, b) => a.zaman - b.zaman);
+      kutu.innerHTML = liste
+        .map((m) => {
+          const benden = m.kimden === benimNo;
+          const baslik = benden ? "Sen → " + gosterimAdi(m.kime) : gosterimAdi(m.kimden);
+          return `<div class="balon ${benden ? "giden" : "gelen"}">
+            <div class="not" style="color:#e2e8f0;">${baslik}</div>
+            <div>${m.metin}</div>
+          </div>`;
+        })
+        .join("");
+      kutu.scrollTop = kutu.scrollHeight;
+    }
+
+    let dinlemeZamanlayici = null;
+    function dinlemeyiBaslat() {
+      if (dinlemeZamanlayici) clearInterval(dinlemeZamanlayici);
+      const bKey = anahtar(benimNo);
+      document.getElementById("hat-durum").textContent = "Hat hazır";
+
+      dinlemeZamanlayici = setInterval(async () => {
+        try {
+          const res = await fetch(`${FIREBASE_URL}/hatlar/${bKey}.json`);
+          if (!res.ok) return;
+          const veri = await res.json();
+          if (!veri) {
+            mesajlariCiz(null);
+            return;
+          }
+
+          mesajlariCiz(veri.mesajlar);
+
+          if (veri.cagri && !pc) {
+            document.getElementById("gelen-cagri").innerHTML =
+              `<span class="not">Gelen arama: <strong>${gosterimAdi(veri.cagri.arayan)}</strong></span>
+               <button class="yesil" onclick='cagriyiYanitla(${JSON.stringify(veri.cagri)})'>Aç</button>`;
+          }
+
+          if (veri.yanit && pc && !pc.remoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(veri.yanit.answer));
+            await fetch(`${FIREBASE_URL}/hatlar/${bKey}/yanit.json`, { method: "DELETE" });
+            document.getElementById("arama-log").textContent = "Bağlantı kuruldu.";
+          }
+
+          if (veri.adaylar && pc && pc.remoteDescription) {
+            for (const gonderenKey of Object.keys(veri.adaylar)) {
+              const adayListesi = veri.adaylar[gonderenKey] || {};
+              for (const [id, aday] of Object.entries(adayListesi)) {
+                const anahtarId = `${gonderenKey}_${id}`;
+                if (!eklenenAdaylar.has(anahtarId)) {
+                  eklenenAdaylar.add(anahtarId);
+                  await pc.addIceCandidate(new RTCIceCandidate(aday));
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }, 1500);
+    }
+
+    rehberiCiz();
+    ekranGuncelle();
+    dinlemeyiBaslat();
+  </script>
+</body>
+</html>
